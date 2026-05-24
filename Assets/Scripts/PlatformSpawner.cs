@@ -5,21 +5,50 @@ public class PlatformSpawner : MonoBehaviour
 {
     public GameObject helixPlatformPrefab;
     public int platformCount = 50;
-    public float ySpacing = 30.0f;
+    public float ySpacing = 8.0f;
     [Range(0.1f, 0.5f)]
     public float dangerRatio = 0.25f;
 
+    private float baseDangerRatio;
     private List<GameObject> platforms = new List<GameObject>();
 
-    void Start() => SpawnAll();
+    void Start()
+    {
+        AplicarDificultad();
+        baseDangerRatio = dangerRatio;
+        SpawnAll();
+    }
+
+    void AplicarDificultad()
+    {
+        switch (GameConfig.dificultad)
+        {
+            case 0:
+                dangerRatio = 0.15f;
+                ySpacing = 10.0f;
+                break;
+            case 1:
+                dangerRatio = 0.30f;
+                ySpacing = 8.0f;
+                break;
+            case 2:
+                dangerRatio = 0.50f;
+                ySpacing = 6.0f;
+                break;
+        }
+    }
 
     public void SpawnAll()
     {
         ClearAll();
+        dangerRatio = baseDangerRatio;
         for (int i = 0; i < platformCount; i++)
         {
+            if (i > 0 && i % 10 == 0)
+                dangerRatio = Mathf.Min(dangerRatio + 0.05f, 0.8f);
+
             GameObject p = Instantiate(helixPlatformPrefab,
-                new Vector3(0, -i * 5f, 0),
+                new Vector3(0, -i * ySpacing - 3f, 0),
                 Quaternion.Euler(0, Random.Range(0, 360), 0),
                 transform.parent);
             BuildPlatform(p);
@@ -140,9 +169,12 @@ public class PlatformSpawner : MonoBehaviour
         mesh.RecalculateNormals();
         mf.mesh = mesh;
 
+        Material matSafe = new Material(Resources.Load<Material>("Materials/Mat_Safe"));
+        matSafe.color = GameConfig.GetSafeColor();
+
         mr.materials = new Material[]
         {
-            Resources.Load<Material>("Materials/Mat_Safe"),
+            matSafe,
             Resources.Load<Material>("Materials/Mat_Danger")
         };
     }

@@ -28,7 +28,7 @@ public class BallController : MonoBehaviour
             GameManager.Instance.OnBallDied();
             return;
         }
-        rb.linearVelocity = new Vector3(0, 6f, 0);
+        rb.linearVelocity = new Vector3(0, 4f, 0);
     }
 
     public void ResetBall(Vector3 startPos)
